@@ -104,6 +104,8 @@ main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,470px);gap:
 @keyframes anRise{from{transform:translate(0,0);opacity:0}10%{opacity:1}to{transform:translate(var(--x),-560px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#scene *{animation:none!important}}
 /* v64 play */
+.occg{max-width:760px;margin:20px auto 10px;font-family:var(--display);font-size:22px;color:#7a1030}
+
 /* v67: big buttons for small fingers (48px+), fewer repaints */
 .tab{min-width:48px;min-height:48px}.tab .n{width:36px!important;height:36px!important;font-size:20px!important}
 .iconbtn{min-width:48px!important;min-height:48px!important}
@@ -3198,7 +3200,112 @@ const OCC={
     wishes:[{e:'👒',n:'a sun hat',any:[['hat','sunhat'],['hat','bucket'],['hat','cap'],['hat','visor']]},{e:'🕶️',n:'sunglasses',any:[['glasses','*']]},
       {e:'🩴',n:'sandals',any:[['shoes','sandals'],['shoes','slides'],['shoes','jelly'],['shoes','barefoot']]}]}
 };
+/* ---------- v68: four more backdrops ---------- */
+const bubbleG=(x,y,r)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><circle cx="${f1(x-r*.35)}" cy="${f1(y-r*.35)}" r="${f1(r*.22)}" fill="#fff" opacity=".8"/>`;
+const fishG=(x,y,c,s=1,flip=1)=>`<g transform="translate(${x} ${y}) scale(${s*flip} ${s})"><path d="M-30,0Q-10,-22 18,-8Q30,0 18,8Q-10,22 -30,0Z" fill="${c}"/><path d="M18,0l20,-16v32Z" fill="${c}"/><path d="M-6,-12q4,12 0,24" stroke="#fff" stroke-width="4" opacity=".6" fill="none"/><circle cx="-18" cy="-3" r="4" fill="#fff"/><circle cx="-19" cy="-3" r="2" fill="#24304A"/></g>`;
+PLACES.o_sea={n:'Under the sea',e:'🧜‍♀️',say:'Splash! Under the sea!',draw:()=>{const r=rng(31);let s=`<defs>${VIG}${sky('ou-w','#7FE0EE','#1C6FA8')}${sky('ou-s','#F7DFA6','#E2B872')}<linearGradient id="ou-ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <rect width="800" height="700" fill="url(#ou-w)"/>`;
+  [[120,60],[300,90],[480,50],[660,80]].forEach(([x,w])=>s+=`<path d="M${x},0h${w}L${x+w*2.2},560h-${w*1.4}Z" fill="url(#ou-ray)"/>`);
+  s+=fishG(150,200,'#FFB347',1.1)+fishG(640,160,'#FF7FB0',1,-1)+fishG(560,300,'#FFE066',.8,-1)+fishG(250,330,'#B58CFF',.7);
+  for(let i=0;i<18;i++)s+=bubbleG(r()*800,80+r()*420,4+r()*12);
+  s+=`<path d="M0,560Q200,520 400,555T800,545V700H0Z" fill="url(#ou-s)"/>`;
+  [[60,'#2FBF8F'],[110,'#3FD1A0'],[700,'#2FBF8F'],[745,'#57D9B0']].forEach(([x,c],i)=>{let d=`M${x},600`;for(let k=1;k<=6;k++)d+=`Q${x+(k%2?28:-28)},${600-k*34+17} ${x},${600-k*34}`;s+=`<path d="${d}" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="round"/>`;});
+  s+=`<g transform="translate(170 590)"><path d="M0,0V-60M0,-30L-26,-62M0,-40L24,-74M-26,-62L-34,-82M24,-74L36,-92" stroke="#FF7F96" stroke-width="13" stroke-linecap="round" fill="none"/></g>
+  <g transform="translate(640 600)"><path d="M0,0V-50M0,-26L-22,-58M0,-34L20,-66" stroke="#FFB347" stroke-width="12" stroke-linecap="round" fill="none"/></g>
+  <g transform="translate(470 610)"><path d="M-26,0a26,22 0 0 1 52,0Z" fill="#FFB3D6"/>${[-16,-8,0,8,16].map(x=>`<path d="M0,0L${x},-20" stroke="#E2789F" stroke-width="2"/>`).join('')}</g>
+  ${star(300,620,14,'#FF8A3D')}${star(560,640,11,'#FFD24D')}<rect width="800" height="700" fill="url(#s-vig)"/>`;return s;}};
+PLACES.o_night={n:'Starry night',e:'🌙',say:'Look at all the stars!',draw:()=>{const r=rng(17);let s=`<defs>${VIG}${sky('on-s','#1E1A5A','#6B4BD6')}${sky('on-h','#2E2A7A','#211C5C')}<radialGradient id="on-m"><stop offset=".6" stop-color="#FFF6C8"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></radialGradient></defs>
+  <rect width="800" height="700" fill="url(#on-s)"/>`;
+  for(let i=0;i<70;i++)s+=`<circle cx="${f1(r()*800)}" cy="${f1(r()*430)}" r="${f1(.8+r()*2.2)}" fill="#fff" opacity="${f1(.5+r()*.5)}"/>`;
+  for(let i=0;i<8;i++)s+=star(40+r()*720,30+r()*300,6+r()*7,'#FFE27A');
+  s+=`<circle cx="640" cy="120" r="80" fill="url(#on-m)"/><circle cx="640" cy="120" r="48" fill="#FFF6C8"/><circle cx="660" cy="108" r="44" fill="#1E1A5A" opacity=".0"/><circle cx="625" cy="110" r="8" fill="#F0E2A0"/><circle cx="652" cy="138" r="6" fill="#F0E2A0"/>
+  <path d="M0,520Q150,430 330,500T800,470V700H0Z" fill="url(#on-h)"/><path d="M0,580Q250,520 500,575T800,560V700H0Z" fill="#191548"/>
+  <path d="M0,250Q200,330 400,260T800,280" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/>`;
+  for(let i=0;i<16;i++){const t=i/15,x=t*800,y=250+(t<.5?60*Math.sin(t*2*Math.PI):30*Math.sin(t*2*Math.PI))*.9;s+=`<circle cx="${f1(x)}" cy="${f1(y+12)}" r="7" fill="${['#FFE27A','#FF8DC0','#8FE3FF','#B9F0A0'][i%4]}"/><circle cx="${f1(x)}" cy="${f1(y+12)}" r="14" fill="${['#FFE27A','#FF8DC0','#8FE3FF','#B9F0A0'][i%4]}" opacity=".25"/>`;}
+  s+=`<g transform="translate(120 520)"><path d="M-60,0L0,-70L60,0Z" fill="#FF8DC0"/><path d="M-60,0L0,-70L60,0" stroke="#fff" stroke-width="4" fill="none"/><path d="M0,-70V0" stroke="#fff" stroke-width="3"/><path d="M-14,0L0,-30L14,0Z" fill="#FFE27A" opacity=".85"/></g>
+  <rect width="800" height="700" fill="url(#s-vig)"/>`;return s;}};
+PLACES.o_garden={n:'Rose garden',e:'🌹',say:'What a lovely garden!',draw:()=>{const r=rng(23);let s=`<defs>${VIG}${sky('og-s','#BFE8FF','#F4FBFF')}${sky('og-l','#9ADB7C','#5DB85A')}${sky('og-h','#5AA65A','#3F8C4A')}</defs>
+  <rect width="800" height="700" fill="url(#og-s)"/>${cloud(140,90,1)}${cloud(600,70,.8)}
+  <rect y="300" width="800" height="230" fill="url(#og-h)"/>`;
+  for(let i=0;i<40;i++)s+=`<circle cx="${f1(r()*800)}" cy="${f1(300+r()*220)}" r="${f1(14+r()*16)}" fill="#4E9C52" opacity=".55"/>`;
+  for(let i=0;i<34;i++)s+=flower(f1(r()*800),f1(320+r()*190),f1(7+r()*5),['#FF5F8F','#FF9EC4','#FFFFFF','#FFD24D'][i%4],'#FFE27A');
+  s+=`<rect y="520" width="800" height="180" fill="url(#og-l)"/>
+  <g transform="translate(400 0)"><path d="M-170,560V300A170,170 0 0 1 170,300V560" stroke="#FFFFFF" stroke-width="16" fill="none"/><path d="M-170,560V300A170,170 0 0 1 170,300V560" stroke="#E8D8E2" stroke-width="5" fill="none" transform="translate(4 0)" opacity=".6"/>`;
+  for(let i=0;i<22;i++){const a=Math.PI*(1-i/21),x=170*Math.cos(a),y=300-170*Math.sin(a);s+=flower(f1(x),f1(y),11,i%2?'#FF5F8F':'#FF9EC4','#FFE27A')+`<ellipse cx="${f1(x+10)}" cy="${f1(y+8)}" rx="8" ry="4" fill="#4E9C52"/>`;}
+  [[-170,330],[-170,400],[-170,470],[170,350],[170,430],[170,500]].forEach(([x,y],i)=>s+=flower(x,y,10,i%2?'#FF9EC4':'#FF5F8F','#FFE27A'));
+  s+=`</g><g transform="translate(110 520)"><ellipse cx="0" cy="0" rx="70" ry="16" fill="#fff"/><rect x="-6" y="0" width="12" height="80" fill="#E8E0E8"/><path d="M-30,-14q0,-34 30,-34t30,34Z" fill="#FFB3D6" stroke="#fff" stroke-width="3"/><path d="M30,-30q22,0 18,16" stroke="#FFB3D6" stroke-width="6" fill="none"/><circle cx="0" cy="-50" r="6" fill="#FF8DC0"/><path d="M-60,-8h22v-12h-22Z" fill="#fff" stroke="#FFB3D6" stroke-width="3"/></g>
+  <g transform="translate(700 530)"><ellipse rx="56" ry="13" fill="#fff"/><path d="M-30,-6q0,-22 18,-22h24q18,0 18,22Z" fill="#FFE8A8"/><circle cx="-10" cy="-30" r="8" fill="#FF8DC0"/><circle cx="12" cy="-30" r="8" fill="#B58CFF"/></g>
+  <rect width="800" height="700" fill="url(#s-vig)"/>`;return s;}};
+PLACES.o_rain={n:'Rainy day',e:'☔',say:'Splish splash!',draw:()=>{const r=rng(41);let s=`<defs>${VIG}${sky('or-s','#9DB4CF','#DCE6F0')}${sky('or-g','#7FBF78','#5E9E5E')}${sky('or-p','#8FB8E0','#5F8FC2')}</defs>
+  <rect width="800" height="700" fill="url(#or-s)"/>`;
+  ['#FF6B7A','#FFB347','#FFE066','#6EE7A8','#6EC6FF','#B58CFF'].forEach((c,i)=>s+=`<path d="M60,470A${340-i*16},${300-i*16} 0 0 1 ${740},470" stroke="${c}" stroke-width="16" fill="none" opacity=".75"/>`);
+  s+=`<g fill="#EEF3F9">${cloud(150,90,1.3)}${cloud(470,70,1.5)}${cloud(700,120,1.1)}</g>
+  <g transform="translate(90 330)"><rect x="-50" y="0" width="100" height="190" fill="#FFD6E6"/><path d="M-64,4L0,-56L64,4Z" fill="#E8708F"/><rect x="-18" y="110" width="36" height="80" fill="#B5739A"/><rect x="-36" y="40" width="26" height="26" fill="#BDE6FF"/><rect x="10" y="40" width="26" height="26" fill="#BDE6FF"/></g>
+  <g transform="translate(720 350)"><rect x="-46" y="0" width="92" height="170" fill="#D6EAFF"/><path d="M-58,4L0,-50L58,4Z" fill="#6C8FD9"/><rect x="-16" y="96" width="32" height="74" fill="#5B79B8"/><rect x="-32" y="36" width="24" height="24" fill="#FFF3B0"/><rect x="8" y="36" width="24" height="24" fill="#FFF3B0"/></g>
+  <rect y="520" width="800" height="180" fill="url(#or-g)"/>
+  <ellipse cx="250" cy="610" rx="120" ry="24" fill="url(#or-p)"/><ellipse cx="250" cy="606" rx="90" ry="12" fill="#fff" opacity=".25"/><ellipse cx="620" cy="640" rx="90" ry="18" fill="url(#or-p)"/>
+  <g transform="translate(560 560)"><path d="M0,0V-70" stroke="#6B4BD6" stroke-width="5"/><path d="M-52,-70A52,40 0 0 1 52,-70Q39,-62 26,-70Q13,-62 0,-70Q-13,-62 -26,-70Q-39,-62 -52,-70Z" fill="#FF5FA2"/><path d="M0,0q0,10 -10,10" stroke="#6B4BD6" stroke-width="5" fill="none"/></g>`;
+  for(let i=0;i<90;i++){const x=r()*820,y=r()*640;s+=`<path d="M${f1(x)},${f1(y)}l-7,20" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>`;}
+  return s+`<rect width="800" height="700" fill="url(#s-vig)"/>`;}};
+/* ---------- v68: 24 more occasions (30 in all) ---------- */
+(()=>{const XMAS=['xm_santa','xm_elf','xm_jumper','xm_snow','xm_reindeer'],HWN=['hw_pumpkin','hw_witch','hw_bat','hw_cat','hw_skeleton','hw_vampire','hw_mummy','hw_fairy','hw_spider','hw_dragon','hw_candy','hw_zombie'],
+  EST=['es_bunny','es_chick','es_floral','es_egg'],EID=['eid_kaftan','eid_abaya','eid_sharara','eid_jalabiya','eid_gharara','eid_chikan','eid_gown','eid_thobe'],DIW=['dw_lehenga','dw_anarkali','dw_pavadai','dw_kurta','dw_saree','dw_ghagra','dw_gown','dw_dhoti'];
+const W=(e,n,...any)=>({e,n,any}),F=a=>a.map(v=>['fest',v]),Ot=a=>a.map(v=>['outfit',v]),K=(act,a)=>a.map(v=>[act,v]);
+Object.assign(OCC,{
+  xmas:{n:'Christmas Morning',e:'🎄',g:'fest',bg:'christmas',mode:'studio',col:'#E8304E',twin:'xm_jumper',say:"It's Christmas morning! Ho ho ho!",
+    wishes:[W('🎅','a Christmas outfit',...F(XMAS)),W('🧝','a festive hat',...K('hat',['santa','elf','antlers','beanie']),['crown','snow']),W('🧦','cosy feet',...K('shoes',['slippers','uggs','snowboots']),...K('socks',['stars','rainbow','frilly']))]},
+  halloween:{n:'Halloween',e:'🎃',g:'fest',bg:'trick',mode:'runway',col:'#FF8A3D',twin:'hw_cat',say:'Trick or treat! Halloween is here!',
+    wishes:[W('🦇','a costume',...F(HWN)),W('🧙','spooky ears or hat',...K('hat',['witch','batears','catears','horns']),['crown','cat']),W('🍬','a treat bag',...K('bag',['pumpkin','catbag']))]},
+  easter:{n:'Easter Egg Hunt',e:'🐣',g:'fest',bg:'park',mode:'studio',col:'#FFB3D6',twin:'es_floral',say:"Let's find the Easter eggs!",
+    wishes:[W('🐰','an Easter outfit',...F(EST),['top','blouseDots']),W('🐇','bunny ears',['hat','bunny'],['crown','bunny']),W('🧺','a basket',['bag','basket'],['bag','strawberry'])]},
+  eid:{n:'Eid Celebration',e:'🌙',g:'fest',bg:'eid',mode:'studio',col:'#2FB58F',twin:'eid_kaftan',say:'Eid Mubarak! Time to celebrate!',
+    wishes:[W('👗','Eid clothes',...F(EID)),W('✨','sparkly jewellery',...K('ears',['jhumka','drops','diamonds','pearls']),['wrist','bangles'],['neck','gold']),W('🥿','pretty shoes',...K('shoes',['juttis','glitter','flats','maryjane']))]},
+  diwali:{n:'Diwali',e:'🪔',g:'fest',bg:'diwali',mode:'studio',col:'#FFB020',twin:'dw_lehenga',say:'Happy Diwali! So many lights!',
+    wishes:[W('🥻','Diwali clothes',...F(DIW),['outfit','kurta']),W('💛','a tikka or jhumkas',['hat','tikka'],['ears','jhumka'],['ears','tassels']),W('📿','bangles',['wrist','bangles'],['bag','potli'])]},
+  snow:{n:'Snow Day',e:'⛄',g:'day',bg:'snowy',mode:'studio',col:'#8FD3FF',twin:'xm_snow',say:"It snowed! Let's build a snowman!",
+    wishes:[W('🧥','a warm top',...K('top',['hoodPink','hoodGrey','hoodBlue','sweaterCream','sweaterGreen','longRed']),['fest','xm_jumper']),W('🧤','a warm hat',...K('hat',['beanie','earmuffs'])),W('👢','snow boots',...K('shoes',['snowboots','uggs','boots','wellies']))]},
+  football:{n:'Football Match',e:'⚽',g:'sport',bg:'soccer',mode:'runway',col:'#3BB273',twin:'soccer',say:"Kick-off! Let's play football!",
+    wishes:[W('👕','a football kit',['outfit','soccer'],['top','jersey']),W('👟','football boots',...K('shoes',['football','sneakers','running'])),W('🎀','hair tied back',...K('style',['pony','braids','plaitpony','topknot','bun']))]},
+  karate:{n:'Karate Class',e:'🥋',g:'sport',bg:'karate',mode:'runway',col:'#E8304E',twin:'karate',say:'Hi-yah! Karate time!',
+    wishes:[W('🥋','a karate suit',['outfit','karate']),W('🦶','bare feet',['shoes','barefoot']),W('💪','hair tied back',...K('style',['topknot','bun','pony','braids','plaitpony']))]},
+  gym:{n:'Gymnastics Show',e:'🤸',g:'sport',bg:'gym',mode:'runway',col:'#FF5FA2',twin:'gym',say:'Cartwheels and handstands!',
+    wishes:[W('🤸','a leotard',...Ot(['gym','ballet','tracksuit'])),W('💫','a neat bun',...K('style',['bun','topknot','pony','space'])),W('🦶','bare feet',['shoes','barefoot'],['shoes','ballet'])]},
+  sports:{n:'Sports Day',e:'🏅',g:'sport',bg:'park',mode:'runway',col:'#FFD24D',twin:'running',say:'Ready, set, go! Sports day!',
+    wishes:[W('🏃','sporty clothes',...Ot(['running','tracksuit','gym','shorts']),...K('bottom',['bike','jogGrey','jogPink'])),W('👟','running shoes',...K('shoes',['running','sneakers','lightup','hightops'])),W('🧢','a cap',['hat','cap'],['hat','visor'])]},
+  farm:{n:'Farm Visit',e:'🐄',g:'day',bg:'country',mode:'studio',col:'#A3D36B',twin:'overalls',say:'Moo! We are going to the farm!',
+    wishes:[W('👖','farm clothes',...Ot(['overalls','jeans']),...K('bottom',['jeansBlue','cargo','jeansFlare'])),W('👢','boots',...K('shoes',['wellies','cowboy','brownboots','boots'])),W('🤠','a hat',...K('hat',['cowboy','sunhat','bucket','cap']))]},
+  city:{n:'City Shopping',e:'🛍️',g:'day',bg:'city',mode:'runway',col:'#B58CFF',twin:'jeans',say:"Let's go shopping in the city!",
+    wishes:[W('👜','a handbag',...K('bag',['pinkclutch','heart','bigpink','catbag','starbag','toteB','toteY','gold','silver'])),W('🕶️','sunglasses',['glasses','*']),W('🧥','a cool jacket',['top','denimJacket'],['top','leopard'],['outfit','jeans'])]},
+  firstday:{n:'First Day of School',e:'🎒',g:'day',bg:'school',mode:'studio',col:'#4FC3F7',twin:'dress_blue',say:"It's my first day at school!",
+    wishes:[W('🎒','a school bag',['bag','backpack'],['bag','backpack2']),W('👟','school shoes',...K('shoes',['sneakers','maryjane','hightops','lightup','black'])),W('⌚','a watch',...K('wrist',['pinkwatch','smart','goldwatch']))]},
+  mermaid:{n:'Mermaid Party',e:'🧜‍♀️',g:'party',bg:'o_sea',mode:'runway',col:'#3FD1C9',twin:'mermaid',say:"Splash! It's a mermaid party!",
+    wishes:[W('🧜‍♀️','a mermaid tail',['outfit','mermaid'],['bottom','skirtSparkle']),W('🐚','a shell bag',['bag','shell']),W('🌊','sea-coloured hair',...K('color',['mermaid','blue','rainbow','candy','purple']))]},
+  starry:{n:'Starry Night',e:'🌟',g:'party',bg:'o_night',mode:'studio',col:'#6B4BD6',twin:'dress_purple',say:'Wow, look at all the stars tonight!',
+    wishes:[W('⭐','something starry',...K('top',['longStars','teeStar']),['socks','stars'],['neck','star'],['belt','star']),W('🌙','moon or star earrings',...K('ears',['stars','moons'])),W('💫','star glasses or bag',['glasses','stars'],['bag','starbag'])]},
+  tea:{n:'Garden Tea Party',e:'🫖',g:'party',bg:'o_garden',mode:'studio',col:'#FF9EC4',twin:'dress_white',say:'Tea and cakes in the garden!',
+    wishes:[W('👗','a dress',...Ot(['dress_red','dress_blue','dress_yellow','dress_green','dress_purple','dress_white','dress_black','houndstooth'])),W('👒','a pretty hat',...K('hat',['sunhat','beret','bowband']),['crown','roses']),W('📿','pearls or a locket',...K('neck',['pearls','locket','choker']))]},
+  rain:{n:'Rainy Day Puddles',e:'☔',g:'day',bg:'o_rain',mode:'runway',col:'#6EC6FF',twin:'dress_yellow',say:'Splish splash! Puddle jumping!',
+    wishes:[W('👢','wellies',['shoes','wellies']),W('🧥','a hoodie',...K('top',['hoodPink','hoodBlue','hoodGrey'])),W('🌈','something rainbow',['top','teeRainbow'],['bottom','legRainbow'],['socks','rainbow'],['ears','rainbow'],['neck','rainbow'],['belt','rainbow'],['glasses','rainbow'])]},
+  pyjama:{n:'Pyjama Party',e:'🛌',g:'party',bg:'o_night',mode:'studio',col:'#C9A0FF',twin:'pjs',say:"Sleepover time! Let's have a pyjama party!",
+    wishes:[W('🌙','pyjamas',['outfit','pjs'],['top','pj'],['bottom','pj']),W('🧸','slippers',['shoes','slippers'],['shoes','uggs']),W('🦄','something cute',...K('crown',['unicorn','cat','bunny']),['hat','catears'],['bag','unicorn'],['top','teeUnicorn'],['top','teeCat'])]},
+  rock:{n:'Rock Star Concert',e:'🎤',g:'party',bg:'stage',mode:'runway',col:'#E8304E',twin:'dress_black',say:"I'm going to sing on stage!",
+    wishes:[W('🎤','a microphone',['hold','mic']),W('🎸','a cool top',...K('top',['leopard','sparkleSilver','sparkleGold','denimJacket']),['outfit','dress_black'],['bottom','jeansBlack']),W('👢','cool boots',...K('shoes',['docs','hightops','boots','cowboy']))]},
+  wedding:{n:'Flower Girl',e:'💐',g:'party',bg:'o_garden',mode:'runway',col:'#F7B6D2',twin:'dress_white',say:"I'm the flower girl at a wedding!",
+    wishes:[W('🤍','a white dress',...Ot(['dress_white','princess']),['bottom','skirtTutu']),W('💐','flowers',['hold','bouquet'],['crown','roses']),W('👰','pretty hair',...K('style',['crown','bun','braids','half']))]},
+  pirate:{n:'Pirate Adventure',e:'🏴‍☠️',g:'day',bg:'o_beach',mode:'runway',col:'#2E5A88',twin:'dress_black',say:'Ahoy! Treasure hunt time!',
+    wishes:[W('🏴‍☠️','a pirate hat',['hat','pirate']),W('👕','a striped top',...K('top',['stripeNavy','stripePink','longRed'])),W('👢','boots',...K('shoes',['brownboots','boots','docs','cowboy']))]},
+  funfair:{n:'Fun Fair',e:'🎡',g:'day',bg:'park',mode:'runway',col:'#FF7FB0',twin:'dress_red',say:"Rides and candy floss at the fun fair!",
+    wishes:[W('🦋','face paint',['paint','*']),W('🎈','a balloon',['hold','balloon']),W('👟','comfy shoes',...K('shoes',['sneakers','lightup','hightops','rollers','running']))]},
+  disco:{n:'Roller Disco',e:'🛼',g:'party',bg:'stage',mode:'runway',col:'#B58CFF',twin:'sparkle',say:"Let's roll and dance at the disco!",
+    wishes:[W('🛼','roller skates',['shoes','rollers']),W('✨','something sparkly',...K('top',['sparkleSilver','sparkleGold']),['outfit','sparkle'],['bottom','skirtSparkle'],['bag','gold'],['bag','silver']),W('🌈','neon or rainbow',['belt','neon'],['belt','rainbow'],['bottom','legRainbow'],['socks','rainbow'],['ears','rainbow'])]},
+  fairy:{n:'Fairy Garden',e:'🧚',g:'party',bg:'o_garden',mode:'runway',col:'#9EE6B8',twin:'tutu',say:"Let's find the fairies in the garden!",
+    wishes:[W('🪄','a magic wand',['hold','wand']),W('🧚','a fairy dress',['fest','hw_fairy'],['outfit','tutu'],['bottom','skirtTutu']),W('✨','sparkly hair',['glitter','*'],['crown','roses'],['ears','butterfly'])]}
+});})();
+Object.assign(OCC.party,{g:'party'});Object.assign(OCC.ball,{g:'party'});Object.assign(OCC.school,{g:'day'});Object.assign(OCC.picnic,{g:'day'});Object.assign(OCC.beach,{g:'day'});Object.assign(OCC.recital,{g:'sport'});
+const OCC_GROUPS=[['party','🎉','Parties'],['day','🌞','Days out'],['sport','🤸','Sport and dance'],['fest','🎄','Festivals']];
+
 const OCC_ORDER=Object.keys(OCC);
+if(window.__T){__T.OCC=OCC;__T.PLACES=PLACES;}
 const dayNum=()=>{const d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5);};
 const dailyOcc=()=>OCC_ORDER[dayNum()%OCC_ORDER.length];
 /* ---- progress saved on this device ---- */
@@ -3219,7 +3326,7 @@ const LOCKED=new Map();
   OCC_ORDER.forEach(o=>OCC[o].wishes.forEach(w=>{if(w.any.every(([a,v])=>v!=='*'&&LOCKED.has(a+':'+v))){const [a,v]=w.any[0];LOCKED.delete(a+':'+v);}}));})();
 const isLocked=(a,v)=>LOCKED.has(a+':'+v)&&!KP.un.includes(a+':'+v);
 const lockCount=()=>[...LOCKED.keys()].filter(k=>!KP.un.includes(k)).length;
-function curVal(a,st=S){if(a==='style')return st.hair.style;if(a==='acc')return st.hair.acc;if(a==='fest')return st.outfit;return st[a];}
+function curVal(a,st=S){if(a==='style')return st.hair.style;if(a==='acc')return st.hair.acc;if(a==='color')return st.hair.color;if(a==='glitter')return st.hair.glitter;if(a==='paint'||a==='nails'||a==='lips')return st.mk[a];if(a==='fest')return st.outfit;return st[a];}
 function wears(a,v,st=S){const c=curVal(a,st);if(v==='*')return c&&c!=='none';if(Array.isArray(c))return c.includes(v);if((a==='top'||a==='bottom')&&st.outfit!=='sep')return false;return c===v;}
 const wishMet=(w,st=S)=>w.any.some(([a,v])=>wears(a,v,st));
 /* keep free play and Surprise away from locked items */
@@ -3234,8 +3341,8 @@ const occBar=()=>{if(!OC||OC.phase!=='dress')return '';const O=OCC[OC.occ];const
 function decoratePanel(){const p=$('#panel');if(!p)return;
   if(OC&&OC.phase==='dress'&&['hair','makeup','clothes'].includes(S.stage)&&!p.querySelector('.occbar'))p.insertAdjacentHTML('afterbegin',occBar());
   const open=OC&&OC.phase==='dress'?OCC[OC.occ].wishes.filter(w=>!wishMet(w)):[];
-  p.querySelectorAll('[data-act][data-val]').forEach(b=>{const a=b.dataset.act,v=b.dataset.val;if(!LOCKCATS[a])return;
-    if(isLocked(a,v)){b.classList.add('locked');if(!b.querySelector('.lockb'))b.insertAdjacentHTML('beforeend',`<span class="lockb">🔒${OCC[LOCKED.get(a+':'+v)].e}</span>`);}
+  p.querySelectorAll('[data-act][data-val]').forEach(b=>{const a=b.dataset.act,v=b.dataset.val;if(!LOCKCATS[a]&&!['color','glitter','paint'].includes(a))return;
+    if(LOCKCATS[a]&&isLocked(a,v)){b.classList.add('locked');if(!b.querySelector('.lockb'))b.insertAdjacentHTML('beforeend',`<span class="lockb">🔒${OCC[LOCKED.get(a+':'+v)].e}</span>`);}
     if(open.some(w=>w.any.some(([x,y])=>x===a&&(y===v||(y==='*'&&v!=='none')))))b.classList.add('wishglow');});}
 const _renderPanel=renderPanel;renderPanel=function(keep=true){_renderPanel(keep);try{decoratePanel();}catch(e){}};
 function refreshWishes(){if(!OC||OC.phase!=='dress')return;const O=OCC[OC.occ];let newly=0;O.wishes.forEach((w,i)=>{const m=wishMet(w);if(m&&!OC.met[i]){newly++;}OC.met[i]=m;});
@@ -3254,7 +3361,7 @@ function showPicker(){OC=null;const d=dailyOcc();setTimeout(warmColl,1500);
   occOverlay(`<div class="occtop"><button class="obtn" data-act="occclose" aria-label="Free play">✖</button>${totals()}<button class="obtn" data-act="album" aria-label="Album">📖</button><button class="obtn" data-act="collection" aria-label="Collection">🎁</button></div>
     <h2 class="occh">Where is Kiki going today?</h2>
     <button class="daily" data-act="occgo" data-val="${d}"><span class="dl">🌞 Today's theme</span><span class="de">${OCC[d].e}</span><span class="dn">${OCC[d].n}</span><span class="dx">Double hearts 💖💖</span></button>
-    <div class="occgrid">${OCC_ORDER.map(k=>{const O=OCC[k];return `<button class="occcard" data-act="occgo" data-val="${k}" style="--oc:${O.col}"><span class="ce">${O.e}</span><span class="cn">${O.n}</span><span class="cw">${O.wishes.map(w=>w.e).join(' ')}</span>${KP.played[k]?`<span class="cp">${'⭐'.repeat(Math.min(3,KP.played[k]))}</span>`:''}</button>`;}).join('')}</div>
+    ${OCC_GROUPS.map(([g,ge,gn])=>`<h3 class="occg">${ge} ${gn}</h3><div class="occgrid">${OCC_ORDER.filter(k=>OCC[k].g===g).map(k=>{const O=OCC[k];return `<button class="occcard" data-act="occgo" data-val="${k}" style="--oc:${O.col}"><span class="ce">${O.e}</span><span class="cn">${O.n}</span><span class="cw">${O.wishes.map(w=>w.e).join(' ')}</span>${KP.played[k]?`<span class="cp">${'⭐'.repeat(Math.min(3,KP.played[k]))}</span>`:''}</button>`;}).join('')}</div>`).join('')}
     <div class="pals">${friendOpen()?'<span>👭 Mia joins you!</span>':`<span class="pl">👭 Friend at 15 ⭐</span>`}${petOpen()?'<span>🐶 Biscuit joins you!</span>':`<span class="pl">🐶 Puppy at 30 ⭐</span>`}</div>`,'pick');
   say('Where should we go today?');}
 function startOcc(k){const O=OCC[k];OC={occ:k,phase:'dress',met:[false,false,false],daily:k===dailyOcc(),t0:performance.now(),stk:[],frame:'none',pose:null,friend:{o:rnd(['dress_red','dress_blue','dress_green']),h:'none'},pet:{c:'#5AB8FF',t:'none'}};
@@ -3385,7 +3492,7 @@ PANELS.show=()=>{if(!OC||OC.phase!=='moment')return top('Occasions')+`<button cl
    +sec('💃 Pose',`<div class="grid g3">${Object.entries(POSES).map(([k,p])=>opt('pose',k,emj(p.e),p.n,OC.pose===k)).join('')}</div>`)
    +sec('⭐ Stickers: tap one, then drag it',`<div class="grid g4">${PSTK.map(e=>opt('pstk',e,emj(e),'Sticker',false)).join('')}${opt('pstkclear','',emj('🧽'),'Clear')}</div>`)
    +sec('🖼️ Frame',`<div class="grid g4">${Object.entries(FRAMES).filter(([k])=>k!=='daily'||OC.daily).map(([k,f])=>opt('frame',k,emj(f.e),f.n,OC.frame===k)).join('')}</div>`);
-  if(friendOpen())s+=sec('👭 Dress Mia to match',`<div class="grid g3">${[O.twin,...['dress_red','dress_blue','dress_green','dress_white'].filter(x=>x!==O.twin).slice(0,2)].map(k=>opt('friendo',k,`<span class="emo" style="color:${(OUTFITS[k]&&OUTFITS[k].c)||'#ccc'}">👗</span>`,(OUTFITS[k]&&OUTFITS[k].name)||k,OC.friend.o===k)).join('')}${['none','bowband','sunhat'].map(k=>opt('friendh',k,emj({none:'✖️',bowband:'🎀',sunhat:'👒'}[k]),{none:'No hat',bowband:'Bow',sunhat:'Sun hat'}[k],OC.friend.h===k)).join('')}</div>`);
+  if(friendOpen())s+=sec('👭 Dress Mia to match',`<div class="grid g3">${[O.twin,...['dress_red','dress_blue','dress_green','dress_white'].filter(x=>x!==O.twin).slice(0,2)].map(k=>opt('friendo',k,itemPic('outfit:'+k),(OUTFITS[k]&&OUTFITS[k].name)||k,OC.friend.o===k)).join('')}${['none','bowband','sunhat'].map(k=>opt('friendh',k,emj({none:'✖️',bowband:'🎀',sunhat:'👒'}[k]),{none:'No hat',bowband:'Bow',sunhat:'Sun hat'}[k],OC.friend.h===k)).join('')}</div>`);
   if(petOpen())s+=sec('🐶 Dress Biscuit to match',`<div class="swatches">${[O.col,'#FF5FA2','#5AB8FF','#6EE7A8'].filter((c,i,a)=>a.indexOf(c)===i).map(c=>sw('petc',c,c,'Bandana',OC.pet.c===c)).join('')}</div><div class="grid g4" style="margin-top:10px">${['none','bow','crown','party'].map(k=>opt('pett',k,emj({none:'✖️',bow:'🎀',crown:'👑',party:'🥳'}[k]),{none:'Nothing',bow:'Bow',crown:'Crown',party:'Party hat'}[k],OC.pet.t===k)).join('')}</div>`);
   return s;};
 /* keep the wishes, the frame layer and the friends in step with everything else */
