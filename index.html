@@ -104,6 +104,16 @@ main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,470px);gap:
 @keyframes anRise{from{transform:translate(0,0);opacity:0}10%{opacity:1}to{transform:translate(var(--x),-560px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#scene *{animation:none!important}}
 /* v64 play */
+/* v69 full game */
+#modal{z-index:60!important}
+.occcard.paylock{background:#FBF4F8}.occcard.paylock .ce,.occcard.paylock .cw{filter:grayscale(.55);opacity:.6}
+.plb{position:absolute;top:8px;left:10px;font-size:20px}
+.fullbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:760px;margin:18px auto 0;appearance:none;border:3px dashed #E2287A;background:#fff;border-radius:22px;padding:12px 14px;font:inherit;font-weight:900;font-size:16px;color:#7a1030;cursor:pointer;min-height:56px}
+.fullbtn .fe{font-size:26px}
+.mbox .fulllist{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;font-weight:800}
+.mbox .primary[disabled]{opacity:.6}
+.storemsg{background:#FFF3D6;border-radius:12px;padding:8px 10px}
+
 .occg{max-width:760px;margin:20px auto 10px;font-family:var(--display);font-size:22px;color:#7a1030}
 
 /* v67: big buttons for small fingers (48px+), fewer repaints */
@@ -1822,23 +1832,26 @@ Object.values(FEST).forEach(g=>Object.entries(g.items).forEach(([k,o])=>{if(!OUT
 const DEV_EMAIL='vishalnzapp@gmail.com';
 const GATE={ok:false,a:0,b:0};
 function gateHTML(){GATE.a=13+Math.floor(Math.random()*7);GATE.b=6+Math.floor(Math.random()*4);
-  return `<h2>Grown-ups only</h2><p>${GATE.next==='clear'?'To clear the saved game':'To contact the developer'}, please ask a grown-up to answer this:</p><p class="mail">What is ${GATE.a} × ${GATE.b}?</p><input id="gateIn" class="gatein" inputmode="numeric" autocomplete="off" aria-label="Answer"><div class="row"><button class="primary" data-act="gateCheck">Continue</button><button class="ghost" data-act="closeModal">Cancel</button></div><p id="gateMsg" class="small" aria-live="polite"></p>`;}
+  return `<h2>Grown-ups only</h2><p>${GATE.next==='clear'?'To clear the saved game':GATE.next==='store'?'To see the full game':'To contact the developer'}, please ask a grown-up to answer this:</p><p class="mail">What is ${GATE.a} × ${GATE.b}?</p><input id="gateIn" class="gatein" inputmode="numeric" autocomplete="off" aria-label="Answer"><div class="row"><button class="primary" data-act="gateCheck">Continue</button><button class="ghost" data-act="closeModal">Cancel</button></div><p id="gateMsg" class="small" aria-live="polite"></p>`;}
 function selMail(){const el=$('#mailText');if(!el)return;const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}
 function syncMute(){$('#mute').textContent=(SET.sfx||SET.music)?'🔊':'🔇';}
 const MODALS={
   settings:()=>`<h2>Settings</h2>
     <button class="setrow" data-act="togSfx" aria-pressed="${SET.sfx}"><span>🔔 Sound effects</span><span class="switch"></span></button>
     <button class="setrow" data-act="togMusic" aria-pressed="${SET.music}"><span>🎵 Dance music</span><span class="switch"></span></button>
-    <div class="setblock"><p><strong>Clear saved game</strong><br>Removes the name and sound settings saved on this device.</p><button class="ghost" data-act="clearData">Clear saved game</button>
+    <div class="setblock"><p><strong>Full game</strong><br>${STORE.owned?'Unlocked. Thank you!':'Unlock all '+OCC_ORDER.length+' occasions with one payment (grown-ups only).'}</p><button class="ghost" data-act="getfull">${STORE.owned?'Full game':'Unlock or restore'}</button></div>
+    <div class="setblock"><p><strong>Clear saved game</strong><br>Removes everything saved on this device: name, stars, prizes, album and settings. (A purchased full game stays yours: use Restore purchase.)</p><button class="ghost" data-act="clearData">Clear saved game</button>
       <div id="confirmClear" hidden><p>Are you sure? This can't be undone.</p><div class="row"><button class="danger" data-act="clearYes">Yes, clear it</button><button class="ghost" data-act="clearNo">No, keep it</button></div></div></div>`,
+  store:()=>!GATE.ok?gateHTML():storeHTML(),
   clear:()=>!GATE.ok?gateHTML():`<h2>Clear saved game</h2><p>This deletes everything the game has saved on this device: the name, stars, prizes, album photos and settings. It can't be undone.</p><div class="row"><button class="danger" data-act="clearYes">Yes, clear it</button><button class="ghost" data-act="closeModal">No, keep it</button></div>`,
   contact:()=>!GATE.ok?gateHTML():`<h2>Contact the developer</h2>
     <p>Got an idea for Kiki, found something that isn't working, or just want to say hi? Send an email to:</p>
     <p class="mail" id="mailText">${DEV_EMAIL}</p>
     <div class="row"><button class="primary" id="copyBtn" data-act="copyMail">Copy email</button><a class="ghost" href="mailto:${DEV_EMAIL}?subject=${encodeURIComponent("Kiki's Glam Studio")}">Open email app</a></div>
     <p class="small">If the email app doesn't open, copy the address above. Kids: please ask a grown-up before sending an email.</p>`,
-  privacy:()=>`<h2>Privacy policy</h2><p class="small">Kiki's Glam Studio · Last updated 23 December 2026</p>
-    <h3>The short version</h3><p>This game doesn't ask for or collect personal information. There are no accounts, no chat, no sharing, no ads, no in-game purchases and no tracking.</p>
+  privacy:()=>`<h2>Privacy policy</h2><p class="small">Kiki's Glam Studio · Last updated 24 December 2026</p>
+    <h3>The short version</h3><p>This game doesn't ask for or collect personal information. There are no accounts, no chat, no sharing, no ads and no tracking.</p>
+    <h3>The optional purchase</h3><p>The app has one optional purchase that unlocks the full game. It sits behind a grown-ups-only question and is handled entirely by Google Play or the App Store. The developer never sees names, card details or any other payment information; the game is only told whether the full game has been bought.</p>
     <h3>What is saved, and where</h3><p>Only on this device: the first name or nickname a child types (optional), sound settings, stars and hearts, prizes won, and the album photos made in the game. Nothing is sent to the developer or anyone else. Album photos stay inside the game and cannot be posted or shared from it.</p>
     <h3>Deleting it</h3><p>A grown-up can delete everything at any time in Settings → Clear saved game. Clearing the browser's site data for this page also deletes it.</p>
     <h3>Other services</h3><p>The game's lettering is built into the game, so it doesn't contact any font service. Kiki's voice uses the voices built into the device. The game is hosted on claude.ai by Anthropic, which may keep standard technical logs under its own privacy policy. The game itself does not share anything with anyone.</p>
@@ -3308,6 +3321,50 @@ const OCC_ORDER=Object.keys(OCC);
 if(window.__T){__T.OCC=OCC;__T.PLACES=PLACES;}
 const dayNum=()=>{const d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5);};
 const dailyOcc=()=>OCC_ORDER[dayNum()%OCC_ORDER.length];
+/* =====================================================================
+   v69: free to play, plus one grown-up purchase that unlocks the full game.
+   Free: 8 occasions + today's theme. Full game: all occasions, now and later.
+   Native apps talk to the game through a small bridge:
+     game → app   Android: window.KikiStoreAndroid.query() / .buy() / .restore()
+                  iOS:     window.webkit.messageHandlers.kikiStore.postMessage({cmd:'query'|'buy'|'restore'})
+     app → game   window.kikiStore({owned:true|false, price:'NZ$6.99', state:'ready'|'pending'|'cancelled'|'error'|'unavailable'})
+   In a web browser there is no shop: grown-ups see links to the app instead.
+   ===================================================================== */
+const FREE_OCC=['party','ball','school','picnic','beach','recital','football','xmas'];
+const FULL_ID='kiki_full_game',FULLKEY='kiki-full-v1';
+const PLAY_URL='https://play.google.com/store/apps/details?id=nz.vishal.kikisglamstudio';
+const IOS_URL='';   /* paste the App Store link here once the iPhone app is live */
+const STORE={owned:false,price:'',state:'',busy:false,native:null};
+try{STORE.owned=localStorage.getItem(FULLKEY)==='1';}catch(e){}
+STORE.native=window.KikiStoreAndroid?'android':(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.kikiStore)?'ios':null;
+function storeCmd(cmd){try{if(STORE.native==='android')window.KikiStoreAndroid[cmd]();else if(STORE.native==='ios')window.webkit.messageHandlers.kikiStore.postMessage({cmd});}catch(e){STORE.state='error';STORE.busy=false;}}
+const occOpen=k=>STORE.owned||FREE_OCC.includes(k)||k===dailyOcc();
+window.kikiStore=function(m){if(typeof m==='string'){try{m=JSON.parse(m);}catch(e){m={};}}m=m||{};
+  if(m.price)STORE.price=String(m.price).slice(0,24);
+  if(m.state){STORE.state=String(m.state);STORE.busy=STORE.state==='pending';}
+  if('owned' in m){const was=STORE.owned;STORE.owned=!!m.owned;STORE.busy=false;try{localStorage.setItem(FULLKEY,STORE.owned?'1':'0');}catch(e){}
+    if(STORE.owned&&!was){confetti(120);sfx.tada();setTimeout(()=>say('Thank you! Every occasion is open now!'),400);}}
+  const mb=$('#modal');if(mb&&!mb.hidden&&GATE.next==='store'&&GATE.ok)openModal('store');
+  const o=$('#occ');if(o&&!o.hidden&&o.classList.contains('pick'))showPicker(true);};
+function storeHTML(){
+  if(STORE.owned)return `<h2>Full game unlocked 🎉</h2><p>Thank you for supporting Kiki's Glam Studio! All ${OCC_ORDER.length} occasions are open, and so is everything added in future updates.</p>${STORE.native?`<div class="row"><button class="ghost" data-act="closeModal">Close</button></div>`:''}`;
+  const what=`<ul class="fulllist"><li>🎉 All ${OCC_ORDER.length} occasions, including every festival</li><li>✨ Every new occasion added in future updates</li><li>💖 One payment. No subscription, no ads</li></ul>`;
+  if(STORE.native){const msg={pending:'Waiting for the payment to be approved…',cancelled:'No problem, nothing was bought.',error:'The shop isn\'t answering right now. Please try again in a moment.',unavailable:'The shop isn\'t available on this device right now.'}[STORE.state]||'';
+    return `<h2>Kiki's Glam Studio: Full game</h2><p>The free game has ${FREE_OCC.length} occasions, plus today's theme. The full game opens:</p>${what}
+    <div class="row"><button class="primary" data-act="buyfull" ${STORE.busy?'disabled':''}>${STORE.busy?'Please wait…':'Unlock the full game'+(STORE.price?' · '+esc(STORE.price):'')}</button><button class="ghost" data-act="restorefull">Restore purchase</button></div>
+    ${msg?`<p class="small storemsg">${msg}</p>`:''}<p class="small">Paid once through ${STORE.native==='ios'?'the App Store':'Google Play'}. Already bought it on this account? Tap Restore purchase.</p>`;}
+  return `<h2>Kiki's Glam Studio: Full game</h2><p>This web version has ${FREE_OCC.length} occasions, plus today's theme. The full game is in the Kiki's Glam Studio app:</p>${what}
+    <div class="row"><a class="primary" href="${PLAY_URL}" target="_blank" rel="noopener">Get it on Google Play</a>${IOS_URL?`<a class="primary" href="${IOS_URL}" target="_blank" rel="noopener">Get it on the App Store</a>`:''}</div>`;}
+function askGrownUp(){sfx.boing();say('Ask a grown-up to open this one!');GATE.ok=false;GATE.next='store';openModal('store');}
+Object.assign(A,{
+  getfull:()=>{sfx.tap();GATE.ok=false;GATE.next='store';openModal('store');},
+  buyfull:()=>{if(!GATE.ok||STORE.owned||STORE.busy)return;STORE.busy=true;STORE.state='pending';openModal('store');storeCmd('buy');setTimeout(()=>{if(STORE.busy&&STORE.state==='pending'){STORE.busy=false;openModal('store');}},90000);},
+  restorefull:()=>{if(!GATE.ok)return;STORE.state='';sfx.tap();storeCmd('restore');}
+});
+if(STORE.native)setTimeout(()=>storeCmd('query'),300);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&STORE.native)storeCmd('query');});
+if(window.__T)__T.store=window.kikiStore;
+
 /* ---- progress saved on this device ---- */
 const KPKEY='kiki-progress-v1';
 let KP={stars:0,hearts:0,un:[],album:[],played:{},rounds:0};
@@ -3357,14 +3414,14 @@ function occOverlay(html,cls=''){let o=$('#occ');if(!o){o=document.createElement
 function occClose(){const o=$('#occ');if(o)o.hidden=true;}
 const totals=()=>`<div class="kpt"><span>⭐ ${KP.stars}</span><span>💖 ${KP.hearts}</span><span>🎁 ${[...LOCKED.keys()].length-lockCount()}/${LOCKED.size}</span></div>`;
 function warmColl(){const q=LOCKCATS[CSUB]().filter(v=>v!=='none'&&!PCACHE.has('i'+CSUB+':'+v+S.skin));const ric=window.requestIdleCallback||(f=>setTimeout(f,120));const go=()=>ric(()=>{for(let i=0;i<3&&q.length;i++)itemPic(CSUB+':'+q.shift());if(q.length)go();});go();}
-function showPicker(){OC=null;const d=dailyOcc();setTimeout(warmColl,1500);
+function showPicker(quiet){OC=null;const d=dailyOcc();setTimeout(warmColl,1500);
   occOverlay(`<div class="occtop"><button class="obtn" data-act="occclose" aria-label="Free play">✖</button>${totals()}<button class="obtn" data-act="album" aria-label="Album">📖</button><button class="obtn" data-act="collection" aria-label="Collection">🎁</button></div>
     <h2 class="occh">Where is Kiki going today?</h2>
-    <button class="daily" data-act="occgo" data-val="${d}"><span class="dl">🌞 Today's theme</span><span class="de">${OCC[d].e}</span><span class="dn">${OCC[d].n}</span><span class="dx">Double hearts 💖💖</span></button>
-    ${OCC_GROUPS.map(([g,ge,gn])=>`<h3 class="occg">${ge} ${gn}</h3><div class="occgrid">${OCC_ORDER.filter(k=>OCC[k].g===g).map(k=>{const O=OCC[k];return `<button class="occcard" data-act="occgo" data-val="${k}" style="--oc:${O.col}"><span class="ce">${O.e}</span><span class="cn">${O.n}</span><span class="cw">${O.wishes.map(w=>w.e).join(' ')}</span>${KP.played[k]?`<span class="cp">${'⭐'.repeat(Math.min(3,KP.played[k]))}</span>`:''}</button>`;}).join('')}</div>`).join('')}
-    <div class="pals">${friendOpen()?'<span>👭 Mia joins you!</span>':`<span class="pl">👭 Friend at 15 ⭐</span>`}${petOpen()?'<span>🐶 Biscuit joins you!</span>':`<span class="pl">🐶 Puppy at 30 ⭐</span>`}</div>`,'pick');
-  say('Where should we go today?');}
-function startOcc(k){const O=OCC[k];OC={occ:k,phase:'dress',met:[false,false,false],daily:k===dailyOcc(),t0:performance.now(),stk:[],frame:'none',pose:null,friend:{o:rnd(['dress_red','dress_blue','dress_green']),h:'none'},pet:{c:'#5AB8FF',t:'none'}};
+    <button class="daily" data-act="occgo" data-val="${d}"><span class="dl">🌞 Today's theme</span><span class="de">${OCC[d].e}</span><span class="dn">${OCC[d].n}</span><span class="dx">Double hearts 💖💖${!STORE.owned&&!FREE_OCC.includes(d)?' · free today!':''}</span></button>
+    ${OCC_GROUPS.map(([g,ge,gn])=>`<h3 class="occg">${ge} ${gn}</h3><div class="occgrid">${OCC_ORDER.filter(k=>OCC[k].g===g).map(k=>{const O=OCC[k];return `<button class="occcard ${occOpen(k)?'':'paylock'}" data-act="occgo" data-val="${k}" style="--oc:${O.col}"><span class="ce">${O.e}</span>${occOpen(k)?'':'<span class="plb" aria-label="Locked">🔒</span>'}<span class="cn">${O.n}</span><span class="cw">${O.wishes.map(w=>w.e).join(' ')}</span>${KP.played[k]?`<span class="cp">${'⭐'.repeat(Math.min(3,KP.played[k]))}</span>`:''}</button>`;}).join('')}</div>`).join('')}
+    ${STORE.owned?'':`<button class="fullbtn" data-act="getfull"><span class="fe">👪</span><span>Grown-ups: unlock all ${OCC_ORDER.length} occasions</span><span class="fe">🔓</span></button>`}<div class="pals">${friendOpen()?'<span>👭 Mia joins you!</span>':`<span class="pl">👭 Friend at 15 ⭐</span>`}${petOpen()?'<span>🐶 Biscuit joins you!</span>':`<span class="pl">🐶 Puppy at 30 ⭐</span>`}</div>`,'pick');
+  if(!quiet)say('Where should we go today?');}
+function startOcc(k){if(!occOpen(k)){askGrownUp();return;}const O=OCC[k];OC={occ:k,phase:'dress',met:[false,false,false],daily:k===dailyOcc(),t0:performance.now(),stk:[],frame:'none',pose:null,friend:{o:rnd(['dress_red','dress_blue','dress_green']),h:'none'},pet:{c:'#5AB8FF',t:'none'}};
   occClose();S.hair.messy=false;S.hair.wet=false;S.hair.bub=[];S.stage='hair';sfx.tada();O.wishes.forEach((w,i)=>OC.met[i]=wishMet(w));renderAll(false);
   setTimeout(()=>say(O.say),300);setTimeout(()=>say(`I wish for ${O.wishes.map(w=>w.n).join(', ')}!`),2600);}
 /* ---- the moment: runway or photo studio ---- */
@@ -3454,7 +3511,7 @@ function showAlbum(){const L=KP.album,per=6,pages=Math.max(1,Math.ceil(L.length/
   occOverlay(`<div class="occtop"><button class="obtn" data-act="occpick" aria-label="Back">◀</button>${totals()}<button class="obtn" data-act="collection" aria-label="Collection">🎁</button></div><h2 class="occh">📖 My album</h2>
     ${L.length?`<div class="agrid">${L.slice(APG*per,APG*per+per).map(p=>photoCard(p)).join('')}</div><div class="apg"><button class="obtn" data-act="apg" data-val="-1" ${APG?'':'disabled'}>◀</button><span>${APG+1} / ${pages}</span><button class="obtn" data-act="apg" data-val="1" ${APG<pages-1?'':'disabled'}>▶</button></div>`:'<p class="empty">Your photos will appear here. 📷</p>'}
     ${nextOffer()}`,'album');}
-function nextOffer(){const d=dailyOcc(),notYet=OCC_ORDER.filter(k=>!KP.played[k]);const k=!KP.played[d]?d:notYet.length?notYet[0]:rnd(OCC_ORDER.filter(x=>!OC||x!==OC.occ));const O=OCC[k];
+function nextOffer(){const d=dailyOcc(),OO=OCC_ORDER.filter(occOpen),notYet=OO.filter(k=>!KP.played[k]);const k=!KP.played[d]?d:notYet.length?notYet[0]:rnd(OO.filter(x=>!OC||x!==OC.occ));const O=OCC[k];
   return `<div class="nexto"><span>Next stop?</span><button class="occcard wide" data-act="occgo" data-val="${k}" style="--oc:${O.col}"><span class="ce">${O.e}</span><span class="cn">${O.n} ▶</span></button><button class="obtn" data-act="occpick">🎉</button><button class="obtn" data-act="occhome">🏠</button></div>`;}
 function showPhoto(id){const p=KP.album.find(x=>String(x.id)===String(id));if(!p)return;
   occOverlay(`<div class="occtop"><button class="obtn" data-act="album" aria-label="Back">◀</button></div>${photoCard(p,true)}<div class="rwb"><button class="obtn del" data-act="albumdel" data-val="${p.id}" aria-label="Delete photo">🗑️</button></div>`,'album one');}
