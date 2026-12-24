@@ -3449,8 +3449,9 @@ document.addEventListener('pointerup',()=>{if(PDRAG){PDRAG=null;sfx.pop();}});
 function pals(){let g=$('#pals');const st=$('.stage');if(!g){g=document.createElementNS(NS,'svg');g.id='pals';g.setAttribute('viewBox','0 0 800 700');g.setAttribute('aria-hidden','true');st.insertBefore(g,$('#kiki'));}
   g.setAttribute('preserveAspectRatio',$('#scene').getAttribute('preserveAspectRatio')||'xMidYMax slice');
   if(!OC||!['moment','reward'].includes(OC.phase)){g.innerHTML='';return;}let s='';
-  if(friendOpen())s+=`<g transform="translate(-22 120) scale(.86)"><g filter="url(#f-ink)">${friendSVG(OC.friend)}</g></g>`;
-  if(petOpen())s+=`<g transform="translate(548 616) scale(.86)">${petSVG(OC.pet)}</g>`;g.innerHTML=s;}
+  const sw=st.clientWidth||800,sh=st.clientHeight||700,ssc=Math.max(sw/800,sh/700),vw=Math.min(800,sw/ssc),x0=(800-vw)/2,ps=vw<640?.6:.86,narrow=vw<640;
+  if(friendOpen())s+=`<g transform="translate(${f1(x0+vw*(narrow?.13:.19)-200*ps)} ${f1(700-676*ps)}) scale(${ps})"><g filter="url(#f-ink)">${friendSVG(OC.friend)}</g></g>`;
+  if(petOpen())s+=`<g transform="translate(${f1(x0+vw*(narrow?.87:.685))} ${f1(narrow?640:616)}) scale(${ps})">${petSVG(OC.pet)}</g>`;g.innerHTML=s;}
 function friendSVG(f){const st=clone(S);Object.assign(st,{stage:'clothes',outfit:f.o,coat:'none',bag:'none',hold:'none',glasses:'none',crown:'none',hat:f.h||'none',belt:'none',neck:[],wrist:[],ears:'hearts',socks:'none',shoes:'maryjane'});
   st.hair={style:'pigtails',tex:'curly',color:'black',glitter:null,wet:false,messy:false,bubbles:0,bub:[],acc:'none'};st.mk={nails:null,stickers:[]};
   const t=TONES.deep.c,keep=[SKIN,SKIN_D];SKIN=t[1];SKIN_D=t[2];let s;try{s=charSVG(st);}finally{SKIN=keep[0];SKIN_D=keep[1];}
@@ -3553,6 +3554,7 @@ PANELS.show=()=>{if(!OC||OC.phase!=='moment')return top('Occasions')+`<button cl
   if(petOpen())s+=sec('🐶 Dress Biscuit to match',`<div class="swatches">${[O.col,'#FF5FA2','#5AB8FF','#6EE7A8'].filter((c,i,a)=>a.indexOf(c)===i).map(c=>sw('petc',c,c,'Bandana',OC.pet.c===c)).join('')}</div><div class="grid g4" style="margin-top:10px">${['none','bow','crown','party'].map(k=>opt('pett',k,emj({none:'✖️',bow:'🎀',crown:'👑',party:'🥳'}[k]),{none:'Nothing',bow:'Bow',crown:'Crown',party:'Party hat'}[k],OC.pet.t===k)).join('')}</div>`);
   return s;};
 /* keep the wishes, the frame layer and the friends in step with everything else */
+window.addEventListener('resize',()=>{try{if(OC)pals();}catch(e){}});
 const _renderAll=renderAll;renderAll=function(keep=true){_renderAll(keep);try{const st=$('.stage');if(!OC||OC.phase!=='moment'&&OC.phase!=='reward'){st.classList.remove('moment');}renderPhotoLayer();pals();}catch(e){}};
 const _upd=upd;upd=function(){_upd();refreshWishes();};
 
